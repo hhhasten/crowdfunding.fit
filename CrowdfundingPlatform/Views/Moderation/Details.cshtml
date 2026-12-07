@@ -1,0 +1,175 @@
+@model CrowdfundingPlatform.Models.Entities.Project
+
+@{
+    ViewData["Title"] = "Модерація проєкту: " + Model.Title;
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До списку модерації</a>
+            <h1>Деталі проєкту для модерації</h1>
+        </div>
+        <span class="status">@Html.ProjectStatusText(Model.Status)</span>
+    </div>
+
+    <div class="detail-grid">
+        <div>
+            <div class="panel">
+                <span class="badge mb-2">@Model.Category?.Name</span>
+                <h2>@Model.Title</h2>
+
+                <p class="meta mb-3">
+                    Автор: <strong>@(Model.Author?.UserName ?? "Анонім")</strong>
+                    <span class="sep">·</span>
+                    Створено: @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                    <span class="sep">·</span>
+                    Термін: <strong>@Model.DurationDays дн.</strong>
+                </p>
+
+                <div class="stats mb-3">
+                    <div>
+                        <div class="label">Цільова сума</div>
+                        <div class="value">@Model.GoalAmount.ToString("N0") @Model.Currency</div>
+                    </div>
+                    <div>
+                        <div class="label">Модель фінансування</div>
+                        <div class="value">@(Model.FundingModel == FundingModel.AllOrNothing ? "Все або нічого" : "Гнучка")</div>
+                    </div>
+                    <div>
+                        <div class="label">Зібрано</div>
+                        <div class="value">@Model.RaisedAmount.ToString("N0") @Model.Currency</div>
+                    </div>
+                </div>
+
+                <h4>Повний опис</h4>
+                <div class="prose">@Model.Description</div>
+            </div>
+
+            <div class="panel">
+                <h3>Винагороди <span class="text-muted">(@Model.Rewards.Count)</span></h3>
+
+                @if (!Model.Rewards.Any())
+                {
+                    <div class="empty">Винагород немає.</div>
+                }
+                else
+                {
+                    <div class="card-grid">
+                        @foreach (var r in Model.Rewards)
+                        {
+                            <div class="panel mb-0">
+                                <div class="row-head mb-1">
+                                    <strong>Від @r.MinAmount.ToString("N0") @Model.Currency</strong>
+                                    @if (r.RequiresDelivery)
+                                    {
+                                        <span class="badge">Доставка</span>
+                                    }
+                                </div>
+                                <div class="fw-semibold">@r.Title</div>
+                                <p class="text-muted small mb-2">@r.Description</p>
+                                <div class="meta">
+                                    @if (r.QuantityLimit.HasValue)
+                                    {
+                                        <div>Ліміт: @r.QuantityReserved / @r.QuantityLimit.Value</div>
+                                    }
+                                    @if (r.EstimatedDeliveryDate.HasValue)
+                                    {
+                                        <div>Орієнтовна доставка: @r.EstimatedDeliveryDate.Value.ToString("dd.MM.yyyy")</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (Model.Updates.Any())
+            {
+                <div class="panel">
+                    <h3>Оновлення <span class="text-muted">(@Model.Updates.Count)</span></h3>
+                    <div class="rows">
+                        @foreach (var u in Model.Updates)
+                        {
+                            <div class="row-item">
+                                <div class="row-head mb-1">
+                                    <strong>@u.Title</strong>
+                                    <span class="meta">@u.PublishedDate.ToString("dd.MM.yyyy HH:mm")</span>
+                                </div>
+                                <div class="prose text-secondary">@u.Content</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="panel">
+                <h3>Історія модерації</h3>
+
+                @if (!Model.ModerationHistory.Any())
+                {
+                    <p class="meta mb-0">Це перша перевірка проєкту, попередніх рішень немає.</p>
+                }
+                else
+                {
+                    <div class="rows">
+                        @foreach (var h in Model.ModerationHistory)
+                        {
+                            <div class="row-item">
+                                <div class="row-head mb-1">
+                                    <div>
+                                        <span class="badge me-2">@Html.ModerationVerdictText(h.Verdict)</span>
+                                        <strong>@(h.Moderator?.UserName ?? "Модератор")</strong>
+                                    </div>
+                                    <span class="meta">@h.DecisionDate.ToString("dd.MM.yyyy HH:mm")</span>
+                                </div>
+                                <div class="small text-secondary">@h.Comment</div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <aside>
+            <div class="side-card">
+                <h4>Рішення модератора</h4>
+
+                @if (Model.Status == ProjectStatus.UnderModeration)
+                {
+                    <form asp-action="Decide" method="post" class="mb-3">
+                        <input type="hidden" name="projectId" value="@Model.Id" />
+                        <input type="hidden" name="verdict" value="@ModerationVerdict.Approved" />
+                        <button type="submit" class="btn btn-primary w-100">Схвалити та запустити</button>
+                    </form>
+
+                    <hr />
+
+                    <form asp-action="Decide" method="post">
+                        <input type="hidden" name="projectId" value="@Model.Id" />
+
+                        <div class="field">
+                            <label class="form-label">Обов'язковий коментар для відхилення або доопрацювання</label>
+                            <textarea name="comment" class="form-control" rows="4"
+                                      placeholder="Що автору потрібно виправити або причина блокування" required></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" name="verdict" value="@ModerationVerdict.NeedsRevision"
+                                    class="btn btn-secondary w-50">На доопрацювання</button>
+                            <button type="submit" name="verdict" value="@ModerationVerdict.Rejected"
+                                    class="btn btn-danger w-50">Заблокувати</button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <p class="meta mb-0">
+                        Рішення щодо цього проєкту вже прийнято. Поточний статус:
+                        <strong>@Html.ProjectStatusText(Model.Status)</strong>.
+                    </p>
+                }
+            </div>
+        </aside>
+    </div>
+</div>

@@ -1,0 +1,68 @@
+@model IEnumerable<CrowdfundingPlatform.Models.Entities.DeliveryDetails>
+
+@{
+    ViewData["Title"] = "Доставка";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До адмін-панелі</a>
+            <h1>Доставка винагород</h1>
+            <p class="meta mb-0">Дані отримувачів та статуси відправлень.</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty">Записів доставки ще немає.</div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Проєкт / спонсор</th>
+                            <th>Отримувач</th>
+                            <th>Адреса</th>
+                            <th>ТТН</th>
+                            <th>Статус</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model)
+                        {
+                            <tr>
+                                <td class="meta">@d.Id</td>
+                                <td class="meta">
+                                    @(d.Contribution?.Project?.Title ?? "—")
+                                    <div>@(d.Contribution?.Sponsor?.UserName ?? "—")</div>
+                                </td>
+                                <td>
+                                    <strong>@d.RecipientFullName</strong>
+                                    <div class="meta">@d.Phone</div>
+                                </td>
+                                <td class="meta">м. @d.City, @d.AddressOrBranch</td>
+                                <td class="mono">@(d.TrackingNumber ?? "—")</td>
+                                <td><span class="badge">@Html.DeliveryStatusText(d.Status)</span></td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <a asp-action="EditDelivery" asp-route-id="@d.Id" class="btn btn-secondary btn-sm">Редагувати</a>
+                                        <form asp-action="DeleteDelivery" asp-route-id="@d.Id" method="post"
+                                              onsubmit="return confirm('Видалити дані доставки #@d.Id?');">
+                                            <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

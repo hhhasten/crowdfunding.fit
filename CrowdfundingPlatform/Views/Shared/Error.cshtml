@@ -1,0 +1,19 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Помилка";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <h1>Помилка</h1>
+    </div>
+
+    <div class="panel">
+        <p>Під час обробки запиту сталася помилка.</p>
+
+        @if (Model.ShowRequestId)
+        {
+            <p class="meta mb-0">Request ID: <code>@Model.RequestId</code></p>
+        }
+    </div>
+</div>

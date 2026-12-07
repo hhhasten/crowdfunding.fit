@@ -1,0 +1,50 @@
+@model IEnumerable<CrowdfundingPlatform.Models.Entities.Transaction>
+@using CrowdfundingPlatform.Models.Enums
+
+@{
+    ViewData["Title"] = "Транзакції";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До адмін-панелі</a>
+            <h1>Транзакції</h1>
+            <p class="meta mb-0">Фінансовий журнал. Записи створюються автоматично.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Зовнішній ID</th>
+                        <th>Тип</th>
+                        <th>Сума</th>
+                        <th>Статус</th>
+                        <th>Проєкт</th>
+                        <th>Внесок</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td class="meta">@t.Id</td>
+                            <td class="mono">@t.ExternalPaymentId</td>
+                            <td>@t.Type</td>
+                            <td>@t.Amount.ToString("N0") @t.Currency</td>
+                            <td><span class="badge">@t.Status</span></td>
+                            <td class="meta">@(t.Project?.Title ?? "—")</td>
+                            <td class="meta">@(t.ContributionId?.ToString() ?? "—")</td>
+                            <td class="meta">@t.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,47 @@
+@model CrowdfundingPlatform.Models.ViewModels.ContributionFormViewModel
+@using CrowdfundingPlatform.Models.Enums
+
+@{
+    ViewData["Title"] = "Редагування внеску";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Contributions" class="crumb">← До внесків</a>
+            <h1>@ViewData["Title"]</h1>
+            <p class="meta mb-0">Проєкт: @Model.ProjectTitle · Спонсор: @Model.SponsorName</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form asp-action="EditContribution" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ProjectTitle" />
+            <input type="hidden" asp-for="SponsorName" />
+            <input type="hidden" asp-for="Currency" />
+
+            <div class="mb-3">
+                <label asp-for="Amount" class="form-label"></label>
+                <input asp-for="Amount" class="form-control" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+                <div class="form-hint">При зміні суми або статусу зібрана сума проєкту коригується автоматично.</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<ContributionStatus>()" class="form-select"></select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Зберегти</button>
+                <a asp-action="Contributions" class="btn btn-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,11 @@
+﻿/* Скоуповані стилі макета. Уся візуальна мова винесена в wwwroot/css/site.css,
+   тут лишаються тільки правила, прив'язані до розмітки _Layout.cshtml. */
+
+.site-header {
+    position: sticky;
+    top: 0;
+}
+
+.site-footer .footer-inner {
+    align-items: center;
+}

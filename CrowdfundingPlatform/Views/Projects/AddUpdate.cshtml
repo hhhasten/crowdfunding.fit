@@ -1,0 +1,50 @@
+@model CrowdfundingPlatform.Models.ViewModels.CreateUpdateViewModel
+
+@{
+    ViewData["Title"] = "Додати новину проєкту";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Details" asp-route-id="@Model.ProjectId" class="crumb">← До сторінки проєкту</a>
+            <h1>Нове оновлення проєкту</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7">
+            <form asp-action="AddUpdate" method="post" class="panel">
+                <input type="hidden" asp-for="ProjectId" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="field">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" placeholder="Наприклад: перший прототип готовий" />
+                    <span asp-validation-for="Title" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Content" class="form-label"></label>
+                    <textarea asp-for="Content" rows="7" class="form-control" placeholder="Деталі новини"></textarea>
+                    <span asp-validation-for="Content" class="field-error"></span>
+                </div>
+
+                <div class="field form-check">
+                    <input asp-for="IsSponsorsOnly" class="form-check-input" />
+                    <label asp-for="IsSponsorsOnly" class="form-check-label"></label>
+                    <span class="form-hint d-block">Якщо позначено, новину бачитимуть лише спонсори проєкту.</span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Опублікувати</button>
+                    <a asp-action="Details" asp-route-id="@Model.ProjectId" class="btn btn-secondary">Скасувати</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

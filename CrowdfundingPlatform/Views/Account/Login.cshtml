@@ -1,0 +1,43 @@
+﻿@model CrowdfundingPlatform.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Увійти";
+}
+
+<div class="container">
+    <div class="narrow">
+        <h1 class="mb-1">Вхід</h1>
+        <p class="meta mb-4">Введіть дані свого акаунту.</p>
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="panel">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="field">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" placeholder="admin@test.ua" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+
+            <div class="field form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mb-3">Увійти</button>
+
+            <p class="meta mb-0 pt-3" style="border-top: 1px solid var(--line);">
+                Немає акаунту? <a asp-action="Register">Зареєструватися</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

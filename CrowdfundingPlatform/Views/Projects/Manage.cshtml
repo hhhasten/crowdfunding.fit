@@ -1,0 +1,183 @@
+@model CrowdfundingPlatform.Models.ViewModels.ManageProjectViewModel
+
+@{
+    ViewData["Title"] = "Керування проєктом: " + Model.Project.Title;
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Details" asp-route-id="@Model.Project.Id" class="crumb">← До публічної сторінки проєкту</a>
+            <h1>@Model.Project.Title</h1>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            @if (Model.Project.Status is ProjectStatus.Draft or ProjectStatus.NeedsRevision or ProjectStatus.AwaitingStart or ProjectStatus.Active)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Project.Id" class="btn btn-secondary btn-sm">Редагувати</a>
+                <a asp-action="AddReward" asp-route-id="@Model.Project.Id" class="btn btn-secondary btn-sm">Додати винагороду</a>
+            }
+            @if (Model.Project.Status is ProjectStatus.Active or ProjectStatus.Successful or ProjectStatus.Failed)
+            {
+                <a asp-action="AddUpdate" asp-route-id="@Model.Project.Id" class="btn btn-secondary btn-sm">Опублікувати новину</a>
+            }
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="stats mb-3">
+            <div>
+                <div class="label">Статус</div>
+                <div class="value">@Html.ProjectStatusText(Model.Project.Status)</div>
+            </div>
+            <div>
+                <div class="label">Зібрано</div>
+                <div class="value">@Model.Project.RaisedAmount.ToString("N0") @Model.Project.Currency</div>
+                <div class="meta">Ціль: @Model.Project.GoalAmount.ToString("N0") @Model.Project.Currency (@Model.Project.ProgressPercent.ToString("F0")%)</div>
+            </div>
+            <div>
+                <div class="label">Термін</div>
+                @if (Model.Project.Status == ProjectStatus.Active && Model.Project.EndDate.HasValue)
+                {
+                    var daysLeft = Math.Max(0, (int)Math.Ceiling(Model.TimeRemaining?.TotalDays ?? 0));
+                    <div class="value">@(daysLeft > 0 ? $"{daysLeft} дн." : "Останній день")</div>
+                    <div class="meta">Кінець: @Model.Project.EndDate.Value.ToString("dd.MM.yyyy HH:mm")</div>
+                }
+                else if (Model.Project.EndDate.HasValue)
+                {
+                    <div class="value">@Model.Project.EndDate.Value.ToString("dd.MM.yyyy")</div>
+                    <div class="meta">Дата закриття збору</div>
+                }
+                else
+                {
+                    <div class="value">@Model.Project.DurationDays дн.</div>
+                    <div class="meta">Термін після схвалення</div>
+                }
+            </div>
+        </div>
+
+        <div class="progress @(Model.Project.Status == ProjectStatus.Failed ? "progress-failed" : "") mb-3">
+            <div class="progress-bar" role="progressbar" style="width: @Model.Project.ProgressPercent%"></div>
+        </div>
+
+        @if (Model.Project.Status == ProjectStatus.Active && Model.Project.RaisedAmount >= Model.Project.GoalAmount)
+        {
+            <form asp-action="CloseEarly" asp-route-id="@Model.Project.Id" method="post"
+                  onsubmit="return confirm('Достроково завершити збір коштів?');">
+                <button type="submit" class="btn btn-primary">Завершити достроково</button>
+                <span class="form-hint d-block mt-1">Ціль досягнута, збір можна закрити зараз.</span>
+            </form>
+        }
+        else if (Model.Project.Status is ProjectStatus.Draft or ProjectStatus.NeedsRevision)
+        {
+            <form asp-action="SubmitForModeration" asp-route-id="@Model.Project.Id" method="post">
+                <button type="submit" class="btn btn-primary">Подати на модерацію</button>
+            </form>
+        }
+    </div>
+
+    @if (Model.PayoutTransaction != null)
+    {
+        <div class="panel">
+            <h4>Виплата автору</h4>
+            <p class="mb-1">
+                Сума: <strong>@Model.PayoutTransaction.Amount.ToString("N0") @Model.PayoutTransaction.Currency</strong>
+                <span class="sep">·</span>
+                Транзакція: <code>@Model.PayoutTransaction.ExternalPaymentId</code>
+            </p>
+            <p class="meta mb-0">
+                Дата: @Model.PayoutTransaction.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                <span class="sep">·</span>
+                Статус: @Model.PayoutTransaction.Status
+            </p>
+        </div>
+    }
+
+    <div class="panel">
+        <h3>Внески та доставка нагород</h3>
+
+        @if (!Model.Contributions.Any())
+        {
+            <div class="empty">На цей проєкт ще немає внесків.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Спонсор</th>
+                            <th>Сума</th>
+                            <th>Винагорода</th>
+                            <th>Дата</th>
+                            <th>Статус</th>
+                            <th>Доставка / ТТН</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Contributions)
+                        {
+                            <tr>
+                                <td><strong>@(c.Sponsor?.UserName ?? "Анонім")</strong></td>
+                                <td>@c.Amount.ToString("N0") @c.Currency</td>
+                                <td>
+                                    @if (c.Reward != null)
+                                    {
+                                        <span>@c.Reward.Title</span>
+                                        @if (c.Reward.RequiresDelivery)
+                                        {
+                                            <span class="badge ms-1">Доставка</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Без винагороди</span>
+                                    }
+                                </td>
+                                <td class="meta">@c.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <span class="badge">@Html.ContributionStatusText(c.Status)</span>
+                                </td>
+                                <td>
+                                    @if (c.DeliveryDetails != null)
+                                    {
+                                        <div class="small">
+                                            <div class="fw-semibold">@c.DeliveryDetails.RecipientFullName (@c.DeliveryDetails.Phone)</div>
+                                            <div class="text-muted">м. @c.DeliveryDetails.City, @c.DeliveryDetails.AddressOrBranch</div>
+
+                                            <div class="mt-2">
+                                                <div class="badge mb-1">@Html.DeliveryStatusText(c.DeliveryDetails.Status)</div>
+                                                @if (c.DeliveryDetails.Status == DeliveryStatus.AwaitingShipment)
+                                                {
+                                                    <form asp-action="RegisterTracking" method="post" class="d-flex gap-2 mt-1">
+                                                        <input type="hidden" name="contributionId" value="@c.Id" />
+                                                        <input type="text" name="trackingNumber" class="form-control form-control-sm"
+                                                               placeholder="Номер ТТН" required />
+                                                        <button type="submit" class="btn btn-primary btn-sm text-nowrap">Відправити</button>
+                                                    </form>
+                                                }
+                                                else if (c.DeliveryDetails.Status == DeliveryStatus.Shipped)
+                                                {
+                                                    <div>ТТН: <span class="mono">@c.DeliveryDetails.TrackingNumber</span></div>
+                                                    <div class="meta">Відправлено: @c.DeliveryDetails.ShippedDate?.ToString("dd.MM.yyyy")</div>
+                                                }
+                                                else if (c.DeliveryDetails.Status == DeliveryStatus.Delivered)
+                                                {
+                                                    <div>ТТН: <span class="mono">@c.DeliveryDetails.TrackingNumber</span></div>
+                                                    <div class="meta">Отримано: @c.DeliveryDetails.DeliveredDate?.ToString("dd.MM.yyyy")</div>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,83 @@
+@model IEnumerable<CrowdfundingPlatform.Models.Entities.Project>
+@using CrowdfundingPlatform.Models.Enums
+
+@{
+    ViewData["Title"] = "Панель модерації";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <h1>Панель модерації</h1>
+            <p class="meta mb-0">Проєкти, що очікують на перевірку.</p>
+        </div>
+        <span class="badge">У черзі: @Model.Count()</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty">Черга порожня. Проєктів зі статусом «На модерації» немає.</div>
+    }
+    else
+    {
+        <div class="rows">
+            @foreach (var p in Model)
+            {
+                <div class="row-item">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <span class="badge mb-2">@p.Category?.Name</span>
+                            <h3>@p.Title</h3>
+
+                            <p class="meta mb-2">
+                                Автор: <strong>@(p.Author?.UserName ?? "Анонім")</strong>
+                                <span class="sep">·</span>
+                                Ціль: <strong>@p.GoalAmount.ToString("N0") @p.Currency</strong>
+                                <span class="sep">·</span>
+                                Створено: @p.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                            </p>
+
+                            <div class="prose text-secondary">@p.Description</div>
+                        </div>
+
+                        <div class="col-lg-4 mt-3 mt-lg-0">
+                            <div class="label">Дії модератора</div>
+
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-secondary w-100 mb-2">
+                                Переглянути деталі
+                            </a>
+
+                            <form asp-action="Decide" method="post" class="mb-2">
+                                <input type="hidden" name="projectId" value="@p.Id" />
+                                <input type="hidden" name="verdict" value="@ModerationVerdict.Approved" />
+                                <button type="submit" class="btn btn-primary w-100">Схвалити та запустити</button>
+                            </form>
+
+                            <button type="button" class="btn btn-secondary w-100" data-bs-toggle="collapse"
+                                    data-bs-target="#rejectForm-@p.Id" aria-expanded="false">
+                                Відхилити / на доопрацювання
+                            </button>
+
+                            <div class="collapse mt-2" id="rejectForm-@p.Id">
+                                <form asp-action="Decide" method="post" class="panel mb-0">
+                                    <input type="hidden" name="projectId" value="@p.Id" />
+
+                                    <label class="form-label">Обов'язковий коментар</label>
+                                    <textarea name="comment" class="form-control mb-2" rows="2"
+                                              placeholder="Причина рішення" required></textarea>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" name="verdict" value="@ModerationVerdict.NeedsRevision"
+                                                class="btn btn-secondary btn-sm w-50">Доопрацювати</button>
+                                        <button type="submit" name="verdict" value="@ModerationVerdict.Rejected"
+                                                class="btn btn-danger btn-sm w-50">Заблокувати</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,57 @@
+@model IEnumerable<CrowdfundingPlatform.Models.Entities.Project>
+@using CrowdfundingPlatform.Models.Enums
+
+@{
+    ViewData["Title"] = "Проєкти (адмін)";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До адмін-панелі</a>
+            <h1>Проєкти</h1>
+            <p class="meta mb-0">Усі проєкти платформи.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Назва</th>
+                        <th>Автор</th>
+                        <th>Категорія</th>
+                        <th>Статус</th>
+                        <th>Зібрано</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td class="meta">@p.Id</td>
+                            <td><strong>@p.Title</strong></td>
+                            <td class="meta">@(p.Author?.UserName ?? "—")</td>
+                            <td class="meta">@(p.Category?.Name ?? "—")</td>
+                            <td><span class="badge">@Html.ProjectStatusText(p.Status)</span></td>
+                            <td>@p.RaisedAmount.ToString("N0") / @p.GoalAmount.ToString("N0") @p.Currency</td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a asp-controller="Projects" asp-action="Details" asp-route-id="@p.Id"
+                                       class="btn btn-secondary btn-sm">Переглянути</a>
+                                    <form asp-action="DeleteProject" asp-route-id="@p.Id" method="post"
+                                          onsubmit="return confirm('Видалити проєкт «@p.Title»?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

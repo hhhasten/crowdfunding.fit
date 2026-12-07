@@ -1,0 +1,38 @@
+# ---- .NET build output ----
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# ---- IDE ----
+.vs/
+.idea/
+.vscode/
+*.iml
+
+# ---- Local databases ----
+# схема створюється міграціями, дані - DbSeeder при старті
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+
+# ---- Local config & secrets ----
+appsettings.*.local.json
+*.local.json
+.env
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini

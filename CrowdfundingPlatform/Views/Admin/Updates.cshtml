@@ -1,0 +1,60 @@
+@model IEnumerable<CrowdfundingPlatform.Models.Entities.ProjectUpdate>
+
+@{
+    ViewData["Title"] = "Оновлення проєктів";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До адмін-панелі</a>
+            <h1>Оновлення проєктів</h1>
+            <p class="meta mb-0">Новини, опубліковані авторами.</p>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty">Оновлень ще немає.</div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Проєкт</th>
+                            <th>Заголовок</th>
+                            <th>Для спонсорів</th>
+                            <th>Опубліковано</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model)
+                        {
+                            <tr>
+                                <td class="meta">@u.Id</td>
+                                <td class="meta">@(u.Project?.Title ?? "—")</td>
+                                <td><strong>@u.Title</strong></td>
+                                <td class="meta">@(u.IsSponsorsOnly ? "так" : "ні")</td>
+                                <td class="meta">@u.PublishedDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <a asp-action="EditUpdate" asp-route-id="@u.Id" class="btn btn-secondary btn-sm">Редагувати</a>
+                                        <form asp-action="DeleteUpdate" asp-route-id="@u.Id" method="post"
+                                              onsubmit="return confirm('Видалити оновлення «@u.Title»?');">
+                                            <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

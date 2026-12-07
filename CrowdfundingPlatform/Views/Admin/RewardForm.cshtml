@@ -1,0 +1,73 @@
+@model CrowdfundingPlatform.Models.ViewModels.RewardFormViewModel
+
+@{
+    ViewData["Title"] = "Редагування винагороди";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Rewards" class="crumb">← До винагород</a>
+            <h1>@ViewData["Title"]</h1>
+            <p class="meta mb-0">Проєкт: @Model.ProjectTitle</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form asp-action="EditReward" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ProjectId" />
+            <input type="hidden" asp-for="ProjectTitle" />
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MinAmount" class="form-label"></label>
+                <input asp-for="MinAmount" class="form-control" />
+                <span asp-validation-for="MinAmount" class="text-danger"></span>
+                <div class="form-hint">Сума змінюється лише якщо за винагородою ще немає внесків.</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="QuantityLimit" class="form-label"></label>
+                <input asp-for="QuantityLimit" class="form-control" />
+                <span asp-validation-for="QuantityLimit" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="EstimatedDeliveryDate" class="form-label"></label>
+                <input asp-for="EstimatedDeliveryDate" class="form-control" type="date" />
+                <span asp-validation-for="EstimatedDeliveryDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-2">
+                <input asp-for="RequiresDelivery" class="form-check-input" />
+                <label asp-for="RequiresDelivery" class="form-check-label"></label>
+            </div>
+
+            <div class="form-check mb-3">
+                <input asp-for="IsAvailable" class="form-check-input" />
+                <label asp-for="IsAvailable" class="form-check-label"></label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Зберегти</button>
+                <a asp-action="Rewards" class="btn btn-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

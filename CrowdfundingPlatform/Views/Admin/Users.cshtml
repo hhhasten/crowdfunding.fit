@@ -1,0 +1,77 @@
+@model IEnumerable<CrowdfundingPlatform.Models.ViewModels.AdminUserRowViewModel>
+
+@{
+    ViewData["Title"] = "Користувачі";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До адмін-панелі</a>
+            <h1>Користувачі</h1>
+            <p class="meta mb-0">Ролі, блокування та видалення акаунтів.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Роль</th>
+                        <th>Проєкти</th>
+                        <th>Внески</th>
+                        <th>Стан</th>
+                        <th>Реєстрація</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model)
+                    {
+                        <tr>
+                            <td><strong>@row.User.Email</strong></td>
+                            <td class="meta">@string.Join(", ", row.Roles)</td>
+                            <td>@row.ProjectsCount</td>
+                            <td>@row.ContributionsCount</td>
+                            <td>
+                                @if (row.User.IsBlocked)
+                                {
+                                    <span class="badge">Заблоковано</span>
+                                }
+                                else
+                                {
+                                    <span class="badge">Активний</span>
+                                }
+                            </td>
+                            <td class="meta">@row.User.RegisteredAt.ToString("dd.MM.yyyy")</td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end flex-wrap">
+                                    <a asp-action="EditUser" asp-route-id="@row.User.Id" class="btn btn-secondary btn-sm">Роль</a>
+                                    @if (row.User.IsBlocked)
+                                    {
+                                        <form asp-action="UnblockUser" asp-route-id="@row.User.Id" method="post">
+                                            <button type="submit" class="btn btn-primary btn-sm">Розблокувати</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="BlockUser" asp-route-id="@row.User.Id" method="post"
+                                              onsubmit="return confirm('Заблокувати @row.User.Email? Активні сесії буде завершено.');">
+                                            <button type="submit" class="btn btn-secondary btn-sm">Заблокувати</button>
+                                        </form>
+                                    }
+                                    <form asp-action="DeleteUser" asp-route-id="@row.User.Id" method="post"
+                                          onsubmit="return confirm('Видалити користувача @row.User.Email?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

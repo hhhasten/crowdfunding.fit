@@ -1,0 +1,45 @@
+@model IEnumerable<CrowdfundingPlatform.Models.Entities.ModerationDecision>
+
+@{
+    ViewData["Title"] = "Журнал модерації";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До адмін-панелі</a>
+            <h1>Журнал модерації</h1>
+            <p class="meta mb-0">Історія рішень модераторів.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Проєкт</th>
+                        <th>Модератор</th>
+                        <th>Рішення</th>
+                        <th>Коментар</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            <td class="meta">@m.Id</td>
+                            <td class="meta">@(m.Project?.Title ?? "—")</td>
+                            <td class="meta">@(m.Moderator?.UserName ?? "—")</td>
+                            <td><span class="badge">@Html.ModerationVerdictText(m.Verdict)</span></td>
+                            <td class="meta">@m.Comment</td>
+                            <td class="meta">@m.DecisionDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

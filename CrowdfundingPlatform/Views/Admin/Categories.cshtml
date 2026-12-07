@@ -1,0 +1,57 @@
+@model IEnumerable<CrowdfundingPlatform.Models.Entities.Category>
+
+@{
+    ViewData["Title"] = "Категорії";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До адмін-панелі</a>
+            <h1>Категорії</h1>
+            <p class="meta mb-0">Довідник категорій проєктів.</p>
+        </div>
+        <a asp-action="CreateCategory" class="btn btn-primary btn-sm">Додати категорію</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty">Категорій ще немає.</div>
+    }
+    else
+    {
+        <div class="panel">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Назва</th>
+                            <th>Опис</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="meta">@c.Id</td>
+                                <td><strong>@c.Name</strong></td>
+                                <td class="meta">@(c.Description ?? "—")</td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <a asp-action="EditCategory" asp-route-id="@c.Id" class="btn btn-secondary btn-sm">Редагувати</a>
+                                        <form asp-action="DeleteCategory" asp-route-id="@c.Id" method="post"
+                                              onsubmit="return confirm('Видалити категорію «@c.Name»?');">
+                                            <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

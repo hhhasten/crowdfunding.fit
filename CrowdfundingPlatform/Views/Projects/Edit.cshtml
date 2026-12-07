@@ -1,0 +1,122 @@
+@model CrowdfundingPlatform.Models.ViewModels.EditProjectViewModel
+
+@{
+    ViewData["Title"] = "Редагування проєкту";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="crumb">← До сторінки проєкту</a>
+            <h1>Редагування проєкту</h1>
+        </div>
+        <span class="badge">@Model.Status</span>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            @if (!Model.CanEditFinancials)
+            {
+                <div class="alert alert-info">
+                    Для проєктів, які вже пройшли модерацію або активні, зміна цільової суми,
+                    валюти, моделі фінансування та терміну збору заблокована.
+                </div>
+            }
+
+            <form asp-action="Edit" method="post" class="panel">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="field">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="CategoryId" class="form-label"></label>
+                    <select asp-for="CategoryId" class="form-select">
+                        @foreach (var c in ViewBag.Categories)
+                        {
+                            <option value="@c.Id" selected="@(c.Id == Model.CategoryId)">@c.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CategoryId" class="field-error"></span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <div class="field">
+                            <label asp-for="GoalAmount" class="form-label"></label>
+                            @if (Model.CanEditFinancials)
+                            {
+                                <input asp-for="GoalAmount" type="number" class="form-control" />
+                            }
+                            else
+                            {
+                                <input asp-for="GoalAmount" type="number" class="form-control" readonly />
+                            }
+                            <span asp-validation-for="GoalAmount" class="field-error"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="field">
+                            <label asp-for="Currency" class="form-label"></label>
+                            @if (Model.CanEditFinancials)
+                            {
+                                <select asp-for="Currency" asp-items="Html.GetEnumSelectList<Currency>()" class="form-select"></select>
+                            }
+                            else
+                            {
+                                <input type="text" class="form-control" value="@Model.Currency" readonly />
+                                <input type="hidden" asp-for="Currency" />
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label asp-for="FundingModel" class="form-label"></label>
+                    @if (Model.CanEditFinancials)
+                    {
+                        <select asp-for="FundingModel" asp-items="Html.GetEnumSelectList<FundingModel>()" class="form-select"></select>
+                    }
+                    else
+                    {
+                        <input type="text" class="form-control" value="@(Model.FundingModel == FundingModel.AllOrNothing ? "Все або нічого" : "Гнучка")" readonly />
+                        <input type="hidden" asp-for="FundingModel" />
+                    }
+                </div>
+
+                <div class="field">
+                    <label asp-for="DurationDays" class="form-label"></label>
+                    @if (Model.CanEditFinancials)
+                    {
+                        <input asp-for="DurationDays" type="number" min="7" max="90" class="form-control" />
+                    }
+                    else
+                    {
+                        <input asp-for="DurationDays" type="number" min="7" max="90" class="form-control" readonly />
+                    }
+                    <span class="form-hint">Від 7 до 90 днів</span>
+                    <span asp-validation-for="DurationDays" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" rows="6" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="field-error"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Скасувати</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

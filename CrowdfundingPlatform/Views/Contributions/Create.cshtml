@@ -1,0 +1,82 @@
+@model CrowdfundingPlatform.Models.Entities.Project
+
+@{
+    ViewData["Title"] = "Підтримати проєкт";
+    int? selectedRewardId = ViewBag.SelectedRewardId;
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-controller="Projects" asp-action="Details" asp-route-id="@Model.Id" class="crumb">← До сторінки проєкту</a>
+            <h1>Підтримати проєкт</h1>
+            <p class="meta mb-0">@Model.Title</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <form asp-action="Create" method="post" class="panel">
+                <input type="hidden" name="projectId" value="@Model.Id" />
+                <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+                <div class="field">
+                    <label class="form-label">Сума внеску (@Model.Currency)</label>
+                    <input type="number" name="amount" class="form-control" placeholder="100" min="1" step="1" required />
+                </div>
+
+                <div class="field">
+                    <label class="form-label">Винагорода (необов'язково)</label>
+
+                    <div class="rows">
+                        <label class="row-item d-flex gap-3 mb-0" style="cursor: pointer;">
+                            <input class="form-check-input flex-shrink-0 mt-1" type="radio" name="rewardId" value=""
+                                   checked="@(selectedRewardId == null)" />
+                            <span>
+                                <strong>Без винагороди</strong>
+                                <span class="meta d-block">Просто підтримка автора</span>
+                            </span>
+                        </label>
+
+                        @foreach (var r in Model.Rewards)
+                        {
+                            <label class="row-item d-flex gap-3 mb-0" style="cursor: pointer;">
+                                <input class="form-check-input flex-shrink-0 mt-1" type="radio" name="rewardId"
+                                       value="@r.Id" checked="@(selectedRewardId == r.Id)" />
+                                <span>
+                                    <strong>Від @r.MinAmount.ToString("N0") @Model.Currency — @r.Title</strong>
+                                    <span class="meta d-block">@r.Description</span>
+                                    @if (r.RequiresDelivery)
+                                    {
+                                        <span class="badge mt-1">Потребує доставки</span>
+                                    }
+                                </span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="form-label">Дані для доставки (якщо винагорода її потребує)</label>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <input type="text" name="recipientFullName" class="form-control" placeholder="ПІБ отримувача" />
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" name="phone" class="form-control" placeholder="Телефон" />
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" name="city" class="form-control" placeholder="Місто" />
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" name="addressOrBranch" class="form-control" placeholder="Відділення або адреса" />
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Оплатити внесок</button>
+            </form>
+        </div>
+    </div>
+</div>

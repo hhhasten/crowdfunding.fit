@@ -1,0 +1,57 @@
+@model IEnumerable<CrowdfundingPlatform.Models.Entities.Contribution>
+
+@{
+    ViewData["Title"] = "Внески";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Index" class="crumb">← До адмін-панелі</a>
+            <h1>Внески</h1>
+            <p class="meta mb-0">Усі внески спонсорів.</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Проєкт</th>
+                        <th>Спонсор</th>
+                        <th>Сума</th>
+                        <th>Винагорода</th>
+                        <th>Статус</th>
+                        <th>Дата</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td class="meta">@c.Id</td>
+                            <td><strong>@(c.Project?.Title ?? "—")</strong></td>
+                            <td class="meta">@(c.Sponsor?.UserName ?? "—")</td>
+                            <td>@c.Amount.ToString("N0") @c.Currency</td>
+                            <td class="meta">@(c.Reward?.Title ?? "без винагороди")</td>
+                            <td><span class="badge">@Html.ContributionStatusText(c.Status)</span></td>
+                            <td class="meta">@c.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a asp-action="EditContribution" asp-route-id="@c.Id" class="btn btn-secondary btn-sm">Редагувати</a>
+                                    <form asp-action="DeleteContribution" asp-route-id="@c.Id" method="post"
+                                          onsubmit="return confirm('Видалити внесок #@c.Id?') && confirm('Зібрана сума проєкту буде скоригована. Продовжити?');">
+                                        <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

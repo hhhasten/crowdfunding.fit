@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Доступ заборонено";
+}
+
+<div class="container py-4">
+    <div class="narrow">
+        <div class="panel">
+            <h1 class="mb-2">Доступ заборонено</h1>
+            <p class="meta mb-4">
+                Ваша роль не має прав на цю сторінку. Якщо ви вважаєте, що це помилка,
+                зверніться до адміністратора платформи.
+            </p>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a asp-controller="Projects" asp-action="Index" class="btn btn-primary">До каталогу</a>
+                <a asp-controller="Profile" asp-action="Index" class="btn btn-secondary">Мій кабінет</a>
+            </div>
+        </div>
+    </div>
+</div>

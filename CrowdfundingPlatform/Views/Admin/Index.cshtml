@@ -1,0 +1,107 @@
+@model CrowdfundingPlatform.Models.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Адмін-панель";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <h1>Адмін-панель</h1>
+            <p class="meta mb-0">Керування всіма таблицями бази даних.</p>
+        </div>
+        <a asp-controller="Projects" asp-action="Index" class="btn btn-secondary btn-sm">До каталогу</a>
+    </div>
+
+    <div class="stats mb-3">
+        <div>
+            <div class="label">Користувачі</div>
+            <div class="value">@Model.Users</div>
+        </div>
+        <div>
+            <div class="label">Проєкти</div>
+            <div class="value">@Model.Projects</div>
+            <div class="meta">Активних: @Model.ActiveProjects</div>
+        </div>
+        <div>
+            <div class="label">Зібрано коштів</div>
+            <div class="value">@Model.TotalRaised.ToString("N0")</div>
+        </div>
+        <div>
+            <div class="label">Внески</div>
+            <div class="value">@Model.Contributions</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Розділи керування</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Таблиця БД</th>
+                        <th>Записів</th>
+                        <th>Можливості</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Categories</strong></td>
+                        <td>@Model.Categories</td>
+                        <td class="meta">додавання, редагування, видалення</td>
+                        <td><a asp-action="Categories" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Projects</strong></td>
+                        <td>@Model.Projects</td>
+                        <td class="meta">перегляд, видалення</td>
+                        <td><a asp-action="Projects" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Rewards</strong></td>
+                        <td>@Model.Rewards</td>
+                        <td class="meta">перегляд, редагування, видалення</td>
+                        <td><a asp-action="Rewards" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Contributions</strong></td>
+                        <td>@Model.Contributions</td>
+                        <td class="meta">перегляд, редагування, видалення</td>
+                        <td><a asp-action="Contributions" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ProjectUpdates</strong></td>
+                        <td>@Model.Updates</td>
+                        <td class="meta">перегляд, редагування, видалення</td>
+                        <td><a asp-action="Updates" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>DeliveryDetails</strong></td>
+                        <td>@Model.Deliveries</td>
+                        <td class="meta">перегляд, редагування, видалення</td>
+                        <td><a asp-action="Deliveries" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ApplicationUser</strong></td>
+                        <td>@Model.Users</td>
+                        <td class="meta">ролі, блокування, видалення</td>
+                        <td><a asp-action="Users" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Transactions</strong></td>
+                        <td>@Model.Transactions</td>
+                        <td class="meta">журнал (лише перегляд)</td>
+                        <td><a asp-action="Transactions" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                    <tr>
+                        <td><strong>ModerationDecisions</strong></td>
+                        <td>@Model.ModerationDecisions</td>
+                        <td class="meta">журнал (лише перегляд)</td>
+                        <td><a asp-action="Moderation" class="btn btn-secondary btn-sm">Відкрити</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

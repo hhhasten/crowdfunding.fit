@@ -1,0 +1,79 @@
+@model CrowdfundingPlatform.Models.ViewModels.ProjectListViewModel
+
+@{
+    ViewData["Title"] = "Каталог проєктів";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <h1>Каталог проєктів</h1>
+            <p class="meta mb-0">Активні збори та завершені кампанії платформи.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">Створити проєкт</a>
+    </div>
+
+    <form method="get" asp-action="Index" class="filters">
+        <input type="text" name="search" value="@Model.SearchQuery" class="form-control"
+               placeholder="Пошук за назвою або описом" aria-label="Пошук проєктів" />
+        <select name="categoryId" class="form-select" onchange="this.form.submit()" aria-label="Категорія">
+            <option value="">Усі категорії</option>
+            @foreach (var cat in Model.Categories)
+            {
+                <option value="@cat.Id" selected="@(cat.Id == Model.SelectedCategoryId)">@cat.Name</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-secondary">Шукати</button>
+    </form>
+
+    @if (!Model.Projects.Any())
+    {
+        <div class="empty">
+            Проєктів не знайдено. Змініть параметри пошуку або оберіть іншу категорію.
+        </div>
+    }
+    else
+    {
+        <div class="catalog-grid">
+            @foreach (var p in Model.Projects)
+            {
+                <article class="catalog-card">
+                    <div class="row-head mb-2">
+                        <span class="badge">@p.Category?.Name</span>
+                        <span class="status @(p.Status == ProjectStatus.Failed ? "status-muted" : "")">@Html.ProjectStatusText(p.Status)</span>
+                    </div>
+
+                    <h3>@p.Title</h3>
+                    <p class="desc">
+                        @{
+                            var desc = p.Description ?? "";
+                            @(desc.Length > 120 ? desc.Substring(0, 117) + "..." : desc)
+                        }
+                    </p>
+
+                    <div class="amount">
+                        <span>Зібрано: @p.RaisedAmount.ToString("N0") @p.Currency</span>
+                        <span class="text-muted">@p.ProgressPercent.ToString("F0")%</span>
+                    </div>
+                    <div class="progress @(p.Status == ProjectStatus.Failed ? "progress-failed" : "") mb-2">
+                        <div class="progress-bar" role="progressbar" style="width: @p.ProgressPercent%"></div>
+                    </div>
+
+                    <div class="meta d-flex justify-content-between align-items-center mb-3">
+                        <span>Ціль: @p.GoalAmount.ToString("N0") @p.Currency</span>
+                        <span>@Html.FundingModelText(p.FundingModel)</span>
+                    </div>
+
+                    @if (p.Status == ProjectStatus.Failed)
+                    {
+                        <p class="meta mb-2">Цілі не досягнуто, кошти повернено спонсорам.</p>
+                    }
+
+                    <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-secondary btn-sm align-self-start">
+                        Детальніше
+                    </a>
+                </article>
+            }
+        </div>
+    }
+</div>

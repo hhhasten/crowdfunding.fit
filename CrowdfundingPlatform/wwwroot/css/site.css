@@ -1,0 +1,723 @@
+/* ==========================================================================
+   crowdfunding.fit — мінімалістичний функціональний інтерфейс.
+
+   Завантажується після bootstrap.min.css і навмисно перекриває його
+   візуальну мову: пласкі монохромні поверхні, тонкі межі, жодних тіней,
+   градієнтів і кольорових акцентів. Bootstrap лишається тільки заради
+   сітки, адаптивності та JS-поведінки (dropdown, collapse, tabs, alert).
+   ========================================================================== */
+
+:root {
+    --fg: #17181c;
+    --muted: #6b7280;
+    --faint: #9aa1ab;
+    --line: #e4e6e9;
+    --line-2: #c8ccd2;
+    --bg: #ffffff;
+    --bg-2: #f7f8f9;
+    --danger: #a4232b;
+    --radius: 3px;
+
+    /* Перевизначення змінних Bootstrap — прибирає фірмові кольори шаблону. */
+    --bs-body-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bs-body-color: #17181c;
+    --bs-body-bg: #ffffff;
+    --bs-border-color: #e4e6e9;
+    --bs-border-radius: 3px;
+    --bs-border-radius-sm: 3px;
+    --bs-border-radius-lg: 3px;
+    --bs-border-radius-xl: 3px;
+    --bs-border-radius-xxl: 3px;
+    --bs-link-color: #17181c;
+    --bs-link-hover-color: #000000;
+    --bs-link-color-rgb: 23, 24, 28;
+    --bs-link-hover-color-rgb: 0, 0, 0;
+    --bs-secondary-color: #6b7280;
+    --bs-emphasis-color: #17181c;
+    --bs-primary: #17181c;
+    --bs-primary-rgb: 23, 24, 28;
+}
+
+/* --- базове ------------------------------------------------------------- */
+
+html {
+    font-size: 15px;
+}
+
+body {
+    font-family: var(--bs-body-font-family);
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    margin-bottom: .5rem;
+}
+
+h1 { font-size: 1.55rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.1rem; }
+h4 { font-size: 1rem; }
+
+p { margin-bottom: .75rem; }
+
+a {
+    color: var(--fg);
+    text-decoration: none;
+}
+
+a:hover {
+    color: #000;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    opacity: 1;
+    margin: 1.25rem 0;
+}
+
+/* Прибираємо сині фокус-тіні Bootstrap, лишаємо помітну рамку. */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus,
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    box-shadow: none;
+    outline: 2px solid var(--fg);
+    outline-offset: 1px;
+}
+
+.container {
+    max-width: 1120px;
+}
+
+/* --- службові класи ----------------------------------------------------- */
+
+.text-muted { color: var(--muted) !important; }
+.text-secondary { color: var(--muted) !important; }
+.small, small { font-size: .85rem; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.meta {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.meta .sep {
+    color: var(--line-2);
+    margin: 0 .4rem;
+}
+
+.label {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .25rem;
+}
+
+.page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: .75rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.page-head h1, .page-head h2 { margin-bottom: 0; }
+
+.crumb {
+    font-size: .85rem;
+    color: var(--muted);
+    display: inline-block;
+    margin-bottom: .35rem;
+}
+
+.empty {
+    border: 1px dashed var(--line-2);
+    padding: 1.5rem;
+    color: var(--muted);
+    font-size: .9rem;
+    background: var(--bg-2);
+}
+
+/* --- навбар ------------------------------------------------------------- */
+
+.site-header {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+}
+
+.site-header .navbar {
+    padding: .55rem 0;
+    background: transparent;
+}
+
+.brand {
+    font-weight: 600;
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+}
+
+.brand:hover { text-decoration: none; }
+
+.site-nav .nav-link {
+    color: var(--muted);
+    font-size: .9rem;
+    padding: .35rem .75rem;
+}
+
+.site-nav .nav-link:hover { color: var(--fg); }
+
+.site-nav .nav-link.active {
+    color: var(--fg);
+    font-weight: 600;
+}
+
+.navbar-toggler {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    padding: .2rem .45rem;
+    font-size: .85rem;
+}
+
+.navbar-toggler:focus { box-shadow: none; }
+
+.navbar-toggler-icon {
+    background-image: none;
+    width: auto;
+    height: auto;
+    vertical-align: 0;
+}
+
+.navbar-toggler-icon::before {
+    content: "Меню";
+    color: var(--fg);
+    font-size: .85rem;
+}
+
+/* --- dropdown ----------------------------------------------------------- */
+
+.dropdown-menu {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    box-shadow: none;
+    padding: .25rem 0;
+    font-size: .9rem;
+    z-index: 1060;
+}
+
+.dropdown-item {
+    padding: .4rem 1rem;
+    color: var(--fg);
+}
+
+.dropdown-item:hover, .dropdown-item:focus {
+    background: var(--bg-2);
+    color: var(--fg);
+    text-decoration: none;
+}
+
+.dropdown-divider { border-top-color: var(--line); margin: .25rem 0; }
+
+/* --- кнопки ------------------------------------------------------------- */
+
+.btn {
+    --bs-btn-border-radius: var(--radius);
+    border-radius: var(--radius);
+    font-size: .9rem;
+    font-weight: 500;
+    padding: .4rem .9rem;
+    line-height: 1.4;
+}
+
+.btn-lg { font-size: .95rem; padding: .55rem 1.1rem; }
+.btn-sm { font-size: .82rem; padding: .25rem .6rem; }
+
+.btn-primary {
+    --bs-btn-bg: var(--fg);
+    --bs-btn-border-color: var(--fg);
+    --bs-btn-hover-bg: #000;
+    --bs-btn-hover-border-color: #000;
+    --bs-btn-active-bg: #000;
+    --bs-btn-active-border-color: #000;
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-bg: var(--faint);
+    --bs-btn-disabled-border-color: var(--faint);
+}
+
+.btn-secondary,
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-outline-info,
+.btn-outline-success,
+.btn-outline-warning {
+    --bs-btn-color: var(--fg);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--line-2);
+    --bs-btn-hover-color: var(--fg);
+    --bs-btn-hover-bg: var(--bg-2);
+    --bs-btn-hover-border-color: var(--fg);
+    --bs-btn-active-color: var(--fg);
+    --bs-btn-active-bg: var(--bg-2);
+    --bs-btn-active-border-color: var(--fg);
+    --bs-btn-disabled-color: var(--faint);
+    --bs-btn-disabled-border-color: var(--line);
+    --bs-btn-disabled-bg: #fff;
+}
+
+.btn-success,
+.btn-warning,
+.btn-info {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--fg);
+    --bs-btn-border-color: var(--fg);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #000;
+    --bs-btn-hover-border-color: #000;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #000;
+    --bs-btn-active-border-color: #000;
+}
+
+.btn-danger,
+.btn-outline-danger {
+    --bs-btn-color: var(--danger);
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: var(--line-2);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--danger);
+    --bs-btn-hover-border-color: var(--danger);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--danger);
+    --bs-btn-active-border-color: var(--danger);
+    --bs-btn-disabled-color: var(--faint);
+    --bs-btn-disabled-border-color: var(--line);
+    --bs-btn-disabled-bg: #fff;
+}
+
+.btn-link {
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    border: 0;
+    padding: 0;
+    font-size: .85rem;
+}
+
+.btn-link:hover { color: var(--fg); }
+
+/* --- картки / панелі ---------------------------------------------------- */
+
+.card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: none;
+}
+
+.card-body { padding: 1.1rem; }
+
+.panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+    background: var(--bg);
+    margin-bottom: 1.25rem;
+}
+
+.panel > h2, .panel > h3, .panel > h4 { margin-bottom: .85rem; }
+
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+    margin-bottom: .85rem;
+}
+
+.panel-head h2, .panel-head h3, .panel-head h4 { margin-bottom: 0; }
+
+/* --- бейджі та статуси -------------------------------------------------- */
+
+.badge {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: #fff;
+    border: 1px solid var(--line-2);
+    border-radius: 2px;
+    padding: .1rem .35rem;
+    vertical-align: baseline;
+}
+
+.status {
+    display: inline-block;
+    font-size: .75rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--fg);
+    border-left: 2px solid var(--fg);
+    padding-left: .4rem;
+}
+
+.status-muted {
+    border-left-color: var(--line-2);
+    color: var(--muted);
+}
+
+/* --- повідомлення ------------------------------------------------------- */
+
+.alert {
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    color: var(--fg);
+    padding: .7rem .9rem;
+    font-size: .9rem;
+    box-shadow: none;
+}
+
+.alert-success { border-left-color: var(--fg); }
+.alert-danger { border-left-color: var(--danger); }
+.alert-warning { border-left-color: var(--fg); }
+.alert-info { border-left-color: var(--line-2); }
+
+.alert a { text-decoration: underline; text-underline-offset: 2px; }
+
+.btn-close { opacity: .4; }
+.btn-close:hover { opacity: .8; }
+
+/* --- форми -------------------------------------------------------------- */
+
+.form-label {
+    font-size: .85rem;
+    font-weight: 500;
+    color: var(--fg);
+    margin-bottom: .3rem;
+}
+
+.form-control, .form-select {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    padding: .45rem .6rem;
+    font-size: .9rem;
+    color: var(--fg);
+    background-color: #fff;
+}
+
+.form-control::placeholder { color: var(--faint); }
+
+.form-control:disabled, .form-control[readonly],
+.form-select:disabled {
+    background: var(--bg-2);
+    color: var(--muted);
+}
+
+.form-control-lg, .form-select-lg {
+    font-size: .95rem;
+    padding: .5rem .7rem;
+    border-radius: var(--radius);
+}
+
+.form-text, .form-hint {
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+.form-check-input {
+    border: 1px solid var(--line-2);
+    border-radius: 2px;
+}
+
+.form-check-input:checked {
+    background-color: var(--fg);
+    border-color: var(--fg);
+}
+
+.field-error {
+    display: block;
+    font-size: .8rem;
+    color: var(--danger);
+    margin-top: .2rem;
+}
+
+.field {
+    margin-bottom: .9rem;
+}
+
+/* --- таблиці ------------------------------------------------------------ */
+
+.table {
+    --bs-table-border-color: var(--line);
+    font-size: .9rem;
+    margin-bottom: 0;
+    color: var(--fg);
+}
+
+.table > thead th {
+    font-size: .72rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+    background: transparent;
+    border-bottom: 1px solid var(--line-2);
+    padding: .5rem .6rem;
+    white-space: nowrap;
+}
+
+.table > tbody td {
+    padding: .6rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    background: transparent;
+}
+
+.table > tbody tr:last-child td { border-bottom: 0; }
+
+/* --- прогрес ------------------------------------------------------------ */
+
+.progress {
+    height: 4px;
+    background: var(--line);
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: var(--fg);
+    border-radius: 0;
+}
+
+.progress-failed .progress-bar { background: var(--faint); }
+
+/* --- статистика --------------------------------------------------------- */
+
+.stats {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.stats > div {
+    flex: 1;
+    padding: .7rem .8rem;
+    border-right: 1px solid var(--line);
+}
+
+.stats > div:last-child { border-right: 0; }
+
+.stats .value {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+/* --- вкладки ------------------------------------------------------------ */
+
+.nav-tabs {
+    border-bottom: 1px solid var(--line);
+    gap: .25rem;
+}
+
+.nav-tabs .nav-link {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--muted);
+    font-size: .9rem;
+    padding: .45rem .8rem;
+    margin-bottom: -1px;
+}
+
+.nav-tabs .nav-link:hover { color: var(--fg); border-bottom-color: var(--line-2); }
+
+.nav-tabs .nav-link.active {
+    color: var(--fg);
+    font-weight: 600;
+    background: transparent;
+    border-bottom-color: var(--fg);
+}
+
+/* --- список рядків ------------------------------------------------------ */
+
+.rows {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.rows > .row-item {
+    padding: .85rem 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.rows > .row-item:last-child { border-bottom: 0; }
+
+.row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* --- підвал ------------------------------------------------------------- */
+
+.site-footer {
+    border-top: 1px solid var(--line);
+    margin-top: 3rem;
+    padding: 1.25rem 0;
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+.site-footer .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* --- сторінка проєкту --------------------------------------------------- */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (max-width: 991.98px) {
+    .detail-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.side-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+    background: var(--bg);
+}
+
+.side-card .raised {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+    margin: 1.75rem 0 .85rem;
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.section-title h3 { margin-bottom: 0; }
+
+.prose {
+    white-space: pre-line;
+    color: var(--fg);
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+/* --- каталог ------------------------------------------------------------ */
+
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.catalog-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+}
+
+.catalog-card h3 {
+    font-size: 1.02rem;
+    margin-bottom: .35rem;
+}
+
+.catalog-card .desc {
+    color: var(--muted);
+    font-size: .88rem;
+    flex: 1;
+    margin-bottom: .85rem;
+}
+
+.catalog-card .amount {
+    display: flex;
+    justify-content: space-between;
+    font-size: .85rem;
+    margin-bottom: .35rem;
+}
+
+.filters {
+    display: flex;
+    gap: .6rem;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.filters .form-control { flex: 1 1 240px; }
+.filters .form-select { flex: 0 1 200px; }
+
+/* --- auth --------------------------------------------------------------- */
+
+.narrow {
+    max-width: 400px;
+    margin: 2.5rem auto;
+}
+
+/* --- друкарня ----------------------------------------------------------- */
+
+.display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+
+.fw-bold, .fw-semibold, .fw-medium { font-weight: 600 !important; }
+
+code {
+    color: var(--fg);
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: .05rem .3rem;
+    font-size: .85em;
+}

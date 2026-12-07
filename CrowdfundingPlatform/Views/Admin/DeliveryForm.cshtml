@@ -1,0 +1,70 @@
+@model CrowdfundingPlatform.Models.ViewModels.DeliveryFormViewModel
+@using CrowdfundingPlatform.Models.Enums
+
+@{
+    ViewData["Title"] = "Редагування доставки";
+}
+
+<div class="container py-4">
+    <div class="page-head">
+        <div>
+            <a asp-action="Deliveries" class="crumb">← До доставки</a>
+            <h1>@ViewData["Title"]</h1>
+            <p class="meta mb-0">@Model.ContributionTitle</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <form asp-action="EditDelivery" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="ContributionId" />
+            <input type="hidden" asp-for="ContributionTitle" />
+
+            <div class="mb-3">
+                <label asp-for="RecipientFullName" class="form-label"></label>
+                <input asp-for="RecipientFullName" class="form-control" />
+                <span asp-validation-for="RecipientFullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="City" class="form-label"></label>
+                <input asp-for="City" class="form-control" />
+                <span asp-validation-for="City" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AddressOrBranch" class="form-label"></label>
+                <input asp-for="AddressOrBranch" class="form-control" />
+                <span asp-validation-for="AddressOrBranch" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TrackingNumber" class="form-label"></label>
+                <input asp-for="TrackingNumber" class="form-control" />
+                <span asp-validation-for="TrackingNumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" asp-items="Html.GetEnumSelectList<DeliveryStatus>()" class="form-select"></select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+                <div class="form-hint">Дати відправки / отримання проставляються автоматично.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Зберегти</button>
+                <a asp-action="Deliveries" class="btn btn-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
