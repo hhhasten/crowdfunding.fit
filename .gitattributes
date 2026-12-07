@@ -1,0 +1,28 @@
+# Normalize line endings
+* text=auto
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Source
+*.cs   text diff=csharp
+*.cshtml text
+*.csproj text
+*.slnx text
+*.json text
+*.md   text
+*.sql  text
+
+# Binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.docx binary
+*.xlsx binary
+*.db   binary
+*.sqlite binary
